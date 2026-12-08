@@ -1,0 +1,28 @@
+#include <winres.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "FileDescription", "支持PE系统的当前和离线系统IP地址找回工具 (C++ Win32)\0"
+            VALUE "FileVersion", "1.0.0.0\0"
+            VALUE "InternalName", "OfflineIPQuery\0"
+            VALUE "OriginalFilename", "OfflineIPQuery.exe\0"
+            VALUE "ProductName", "离在线系统IP地址查询器\0"
+            VALUE "ProductVersion", "1.0.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

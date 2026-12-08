@@ -1,8 +1,15 @@
 bin/
 obj/
+build/
+dist/
+dist-cpp/
+dist-csharp/
+publish/
 .vs/
 *.user
 *.suo
 *.pdb
 *.cache
-publish/
+*.ilk
+*.obj
+*.exe

@@ -1,0 +1,89 @@
+name: Build OfflineIPQuery (C++ & C# Native AOT)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-cpp:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: Win32
+            label: x86
+          - arch: x64
+            label: x64
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (${{ matrix.label }})
+        run: cmake -S OfflineIpQueryCpp -B build-cpp -A ${{ matrix.arch }}
+
+      - name: Build C++ Release (${{ matrix.label }})
+        run: cmake --build build-cpp --config Release
+
+      - name: Stage C++ artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-cpp | Out-Null
+          Copy-Item "build-cpp\Release\OfflineIPQuery.exe" "dist-cpp\OfflineIPQuery-Cpp-${{ matrix.label }}.exe"
+          Get-Item "dist-cpp\OfflineIPQuery-Cpp-${{ matrix.label }}.exe" | Select-Object Name, Length
+
+      - name: Upload C++ artifact (${{ matrix.label }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfflineIPQuery-Cpp-${{ matrix.label }}
+          path: dist-cpp\OfflineIPQuery-Cpp-${{ matrix.label }}.exe
+
+  build-csharp:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish C# Native AOT (x64)
+        run: dotnet publish OfflineIpQueryCsharp/OfflineIpQuery.csproj -c Release -r win-x64 -p:DebugType=none -o dist-csharp
+
+      - name: Stage C# artifact
+        shell: pwsh
+        run: |
+          Rename-Item "dist-csharp\OfflineIPQuery.exe" "OfflineIPQuery-Csharp-x64.exe"
+          Get-Item "dist-csharp\OfflineIPQuery-Csharp-x64.exe" | Select-Object Name, Length
+
+      - name: Upload C# artifact (x64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfflineIPQuery-Csharp-x64
+          path: dist-csharp\OfflineIPQuery-Csharp-x64.exe
+
+  release:
+    needs: [ build-cpp, build-csharp ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
