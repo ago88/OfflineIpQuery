@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Native AOT & PE 兼容性优化 -->
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StripSymbols>true</StripSymbols>
+    <TrimMode>full</TrimMode>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>OfflineIPQuery</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>离在线系统IP地址查询器</Product>
+    <Description>支持PE系统的当前和离线系统IP地址找回工具 (.NET Native AOT)</Description>
+  </PropertyGroup>
+
+</Project>
